@@ -315,7 +315,7 @@ class MSv2Store(AbstractWritableDataStore):
     factory = self.main_dataset_factory()
 
     attrs = {
-      "schema_version": "4.0.0",
+      "schema_version": "4.0.1",
       "creation_date": datetime.now(timezone.utc).isoformat(),
       "type": "visibility",
       "creator": {
@@ -817,12 +817,10 @@ class MSv2EntryPoint(BackendEntrypoint):
           raise RuntimeError(f"{field_and_source_path} not present in DataTree")
 
         # Each data group refers to a field_and_source dataset,
-        # relative to the correlated dataset. Present the same dataset
-        # for each data group and refer to it from the root of the tree
+        # relative to the correlated dataset.
+        # Present the same dataset for each data group
         for data_group in ds_attrs["data_groups"].values():
-          group_path = f"{path}/{data_group['field_and_source']}"
-          datasets[group_path] = field_and_source
-          data_group["field_and_source"] = group_path
+          datasets[f"{path}/{data_group['field_and_source']}"] = field_and_source
 
         # We may need to fix the UVW frame if it's set to ITRF
         if (uvw_attrs := dataset.UVW.attrs)["frame"] == "ITRF":
@@ -984,6 +982,9 @@ class MSv2EntryPoint(BackendEntrypoint):
       )
       if weather_ds is not None:
         datasets[f"{path}/weather_xds"] = weather_ds
+
+    # The root of the tree identifies the partitions as a processing set
+    datasets["/"] = Dataset(attrs={"type": "processing_set"})
 
     self.postprocess_datasets(datasets)
 

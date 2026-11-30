@@ -20,6 +20,7 @@ test = [
     "zarr>=3.0.0",
     "platformdirs>=4.3.8",
     "xradio>=1.1.2; python_version >= '3.11' and python_version < '3.14'",
+    "astropy; python_version >= '3.11' and python_version < '3.14'",
 ]
 dev = [
     "pre-commit>=3.8.0",

@@ -15,6 +15,19 @@ X.Y.Z (DD-MM-YYYY)
   ``VISIBILITY_CORRECTED`` to ``CORRECTED_DATA`` and ``VISIBILITY_MODEL``
   to ``MODEL_DATA``, rather than creating new columns (:pr:`202`).
 
+0.5.15 (30-11-2026)
+------------------
+* Set the ``type`` attribute of the DataTree root to ``processing_set``
+  (:pr:`205`).
+* Refer to each data group's ``field_and_source`` dataset by its name relative
+  to the partition node, e.g. ``field_and_source_base_xds``, rather than by
+  its path from the DataTree root.
+  **Breaking**: resolve it from the partition node, ``node[name]``,
+  rather than from the root, ``dt[name]`` (:pr:`206`).
+* Bump the MSv4 ``schema_version`` to ``4.0.1``. Its addition,
+  ``PHASED_ARRAY_ELEMENT_COUNT``, is already present in ``phased_array_xds``
+  (:pr:`207`).
+
 0.5.14 (09-11-2026)
 ------------------
 * Add the standard ``corrected`` and ``model`` data groups to correlated
