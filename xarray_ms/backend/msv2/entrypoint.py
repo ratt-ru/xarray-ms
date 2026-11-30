@@ -828,6 +828,9 @@ class MSv2EntryPoint(BackendEntrypoint):
       if weather_ds is not None:
         datasets[f"{path}/weather_xds"] = weather_ds
 
+    # The root of the tree identifies the partitions as a processing set
+    datasets["/"] = Dataset(attrs={"type": "processing_set"})
+
     self.postprocess_datasets(datasets)
 
     return datasets
