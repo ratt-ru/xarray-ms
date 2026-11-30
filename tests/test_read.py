@@ -297,6 +297,16 @@ def test_low_resolution_read(simmed_ms):
     )
 
 
+def test_flag_is_boolean(simmed_ms):
+  """FLAG is presented as booleans, so that it can be inverted with ~"""
+  dt = xarray.open_datatree(simmed_ms)
+
+  for node in dt.children.values():
+    flag = node.FLAG.values
+    assert flag.dtype == np.bool_
+    assert_array_equal(~flag, np.logical_not(flag))
+
+
 def _add_sigma(chunk_desc, data_dict):
   data_dict = data_dict.copy()
 
