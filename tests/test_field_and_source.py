@@ -12,7 +12,7 @@ def test_field_and_source(simmed_ms):
 
   for p in dt.children:
     for _, data_group in dt[p].attrs["data_groups"].items():
-      field_source = dt[data_group["field_and_source"]]
+      field_source = dt[p][data_group["field_and_source"]]
       assert field_source.field_name == ["FIELD-0"]
       assert field_source.source_name == ["SOURCE-0"]
       np.testing.assert_array_equal(

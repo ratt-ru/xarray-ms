@@ -7,6 +7,11 @@ X.Y.Z (DD-MM-YYYY)
 ------------------
 * Set the ``type`` attribute of the DataTree root to ``processing_set``
   (:pr:`205`).
+* Refer to each data group's ``field_and_source`` dataset by its name relative
+  to the partition node, e.g. ``field_and_source_base_xds``, rather than by
+  its path from the DataTree root.
+  **Breaking**: resolve it from the partition node, ``node[name]``,
+  rather than from the root, ``dt[name]`` (:pr:`206`).
 
 0.5.14 (09-11-2026)
 ------------------

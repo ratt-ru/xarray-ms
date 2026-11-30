@@ -365,7 +365,7 @@ def test_standard_conversion_measures(simmed_ms):
 
     # field_and_source_xds
     for _, dg in ds.attrs["data_groups"].items():
-      fns = dt[dg["field_and_source"]]
+      fns = ds[dg["field_and_source"]]
       fns.FIELD_PHASE_CENTER_DIRECTION.attrs == {
         "type": "sky_coord",
         "units": "rad",
