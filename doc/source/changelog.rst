@@ -3,7 +3,7 @@
 Changelog
 =========
 
-X.Y.Z (DD-MM-YYYY)
+0.5.15 (30-11-2026)
 ------------------
 * Set the ``type`` attribute of the DataTree root to ``processing_set``
   (:pr:`205`).
