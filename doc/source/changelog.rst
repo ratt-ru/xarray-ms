@@ -3,6 +3,11 @@
 Changelog
 =========
 
+X.Y.Z (DD-MM-YYYY)
+------------------
+* Set the ``type`` attribute of the DataTree root to ``processing_set``
+  (:pr:`205`).
+
 0.5.14 (09-11-2026)
 ------------------
 * Add the standard ``corrected`` and ``model`` data groups to correlated
