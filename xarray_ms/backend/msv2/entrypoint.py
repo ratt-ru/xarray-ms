@@ -284,7 +284,7 @@ class MSv2Store(AbstractWritableDataStore):
     factory = self.main_dataset_factory()
 
     attrs = {
-      "schema_version": "4.0.0",
+      "schema_version": "4.0.1",
       "creation_date": datetime.now(timezone.utc).isoformat(),
       "type": "visibility",
       "creator": {

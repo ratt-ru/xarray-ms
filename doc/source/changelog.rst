@@ -12,6 +12,9 @@ X.Y.Z (DD-MM-YYYY)
   its path from the DataTree root.
   **Breaking**: resolve it from the partition node, ``node[name]``,
   rather than from the root, ``dt[name]`` (:pr:`206`).
+* Bump the MSv4 ``schema_version`` to ``4.0.1``. Its addition,
+  ``PHASED_ARRAY_ELEMENT_COUNT``, is already present in ``phased_array_xds``
+  (:pr:`207`).
 
 0.5.14 (09-11-2026)
 ------------------
