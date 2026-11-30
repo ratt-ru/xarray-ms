@@ -71,8 +71,8 @@ def test_standard_data_groups(simmed_ms):
         "uvw": "UVW",
       }
       path = data_groups[name]["field_and_source"]
-      assert path == f"{node.name}/field_and_source_{name}_xds"
-      assert dt[path].attrs["type"] == "field_and_source"
+      assert path == f"field_and_source_{name}_xds"
+      assert node[path].attrs["type"] == "field_and_source"
 
     assert "field_and_source_xds" not in node.children
     assert "CORRECTED_DATA" not in node
@@ -114,8 +114,8 @@ def test_tuple_data_group(simmed_ms, data_groups):
       "uvw": "UVW",
     }
     path = groups["residual"]["field_and_source"]
-    assert path == f"{node.name}/field_and_source_residual_xds"
-    assert dt[path].attrs["type"] == "field_and_source"
+    assert path == "field_and_source_residual_xds"
+    assert node[path].attrs["type"] == "field_and_source"
 
 
 @pytest.mark.parametrize("simmed_ms", [DATA_GROUP_MS], indirect=True)
@@ -156,8 +156,8 @@ def test_bare_custom_data_group(simmed_ms, data_groups):
       "uvw": "UVW",
     }
     path = data_groups["RESIDUAL_DATA"]["field_and_source"]
-    assert path == f"{node.name}/field_and_source_RESIDUAL_DATA_xds"
-    assert dt[path].attrs["type"] == "field_and_source"
+    assert path == "field_and_source_RESIDUAL_DATA_xds"
+    assert node[path].attrs["type"] == "field_and_source"
 
 
 @pytest.mark.parametrize("simmed_ms", [DATA_GROUP_MS], indirect=True)

@@ -171,7 +171,13 @@ The following standard data groups are present if their MSv2 column is present:
 
 Their flag, weight and uvw are ``FLAG``, ``WEIGHT`` and ``UVW``.
 Each data group refers to its own ``field_and_source_<data_group>_xds``
-child dataset.
+child dataset, by its name relative to the partition node:
+
+.. code-block:: python
+
+  for node in dt.children.values():
+    data_group = node.attrs["data_groups"]["base"]
+    field_and_source = node[data_group["field_and_source"]]
 
 The ``data_groups`` argument adds custom data groups, or overrides
 standard data groups. A string adds a custom data group whose correlated

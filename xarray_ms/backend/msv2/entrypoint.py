@@ -660,12 +660,10 @@ class MSv2EntryPoint(BackendEntrypoint):
           raise RuntimeError(f"{field_and_source_path} not present in DataTree")
 
         # Each data group refers to a field_and_source dataset,
-        # relative to the correlated dataset. Present the same dataset
-        # for each data group and refer to it from the root of the tree
+        # relative to the correlated dataset.
+        # Present the same dataset for each data group
         for data_group in ds_attrs["data_groups"].values():
-          group_path = f"{path}/{data_group['field_and_source']}"
-          datasets[group_path] = field_and_source
-          data_group["field_and_source"] = group_path
+          datasets[f"{path}/{data_group['field_and_source']}"] = field_and_source
 
         # We may need to fix the UVW frame if it's set to ITRF
         if (uvw_attrs := dataset.UVW.attrs)["frame"] == "ITRF":
