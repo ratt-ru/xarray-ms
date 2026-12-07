@@ -24,7 +24,7 @@ def test_pointing_native(simmed_ms):
     dt = xarray.open_datatree(simmed_ms)
 
   partition = dt["pointing_partition_000"]
-  antenna = partition["antenna_xds"].ds
+  antenna = partition["antenna_xds"].dataset
   pointing = partition["pointing_xds"].to_dataset(inherit=False)
 
   # POINTING rows overlapping the correlated data time span are selected:

@@ -21,8 +21,8 @@ MAX_ELEMENTS = NANTENNA
 def test_phased_array_dataset(simmed_ms):
   datatree = xarray.open_datatree(simmed_ms).load()
   partition = datatree["phased_array_partition_000"]
-  phased_array = partition["phased_array_xds"].ds
-  antenna = partition["antenna_xds"].ds
+  phased_array = partition["phased_array_xds"].dataset
+  antenna = partition["antenna_xds"].dataset
   nreceptors = len(antenna.receptor_label)
 
   assert {

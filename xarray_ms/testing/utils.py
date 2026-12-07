@@ -33,6 +33,6 @@ def prune_datetime_structures(xarray_structure: DataTree | DataTree):
   elif isinstance(xarray_structure, DataTree):
     for node in xarray_structure.subtree:
       if node.attrs.get("type") in CORRELATED_DATASET_TYPES:
-        prune_vis_dataset(node.ds)
+        prune_vis_dataset(node.dataset)
 
   return xarray_structure
