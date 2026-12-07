@@ -3,6 +3,11 @@
 Changelog
 =========
 
+X.Y.Z (DD-MM-YYYY)
+------------------
+* Support xarray 2026.12.0: access ``DataTree.dataset`` rather than the
+  deprecated ``DataTree.ds`` (:pr:`210`).
+
 0.5.15 (30-11-2026)
 ------------------
 * Set the ``type`` attribute of the DataTree root to ``processing_set``

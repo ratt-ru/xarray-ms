@@ -8,6 +8,8 @@ SIMMED_MS = {
 
 
 @pytest.mark.filterwarnings("ignore:.*?matched multiple partitions")
+# The third-party accessors under test still use the deprecated DataTree.ds
+@pytest.mark.filterwarnings("ignore:DataTree.ds is deprecated:FutureWarning")
 @pytest.mark.parametrize("simmed_ms", [SIMMED_MS], indirect=True)
 def test_measurement_set_accessors(simmed_ms):
   """Data groups resolve their field_and_source dataset from the partition node"""
@@ -27,6 +29,8 @@ def test_measurement_set_accessors(simmed_ms):
 
 
 @pytest.mark.filterwarnings("ignore:.*?matched multiple partitions")
+# The third-party accessors under test still use the deprecated DataTree.ds
+@pytest.mark.filterwarnings("ignore:DataTree.ds is deprecated:FutureWarning")
 @pytest.mark.parametrize("simmed_ms", [SIMMED_MS], indirect=True)
 def test_processing_set_summary(simmed_ms):
   """The processing set summary describes each partition"""

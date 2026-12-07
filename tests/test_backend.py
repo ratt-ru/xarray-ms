@@ -197,7 +197,7 @@ def test_open_datatree_chunking(simmed_ms):
     preferred_chunks={"time": 3, "frequency": 2},
   )
 
-  assert dict(dt["backend_partition_000"].ds.chunks) == {
+  assert dict(dt["backend_partition_000"].dataset.chunks) == {
     "time": (3, 2),
     "baseline_id": (6,),
     "frequency": (2, 2, 2, 2),
@@ -205,7 +205,7 @@ def test_open_datatree_chunking(simmed_ms):
     "uvw_label": (3,),
   }
 
-  assert dict(dt["backend_partition_001"].ds.chunks) == {
+  assert dict(dt["backend_partition_001"].dataset.chunks) == {
     "time": (3, 2),
     "baseline_id": (6,),
     "frequency": (2, 2),
@@ -225,14 +225,14 @@ def test_open_datatree_chunking(simmed_ms):
     },
   )
 
-  assert dict(dt["backend_partition_000"].ds.chunks) == {
+  assert dict(dt["backend_partition_000"].dataset.chunks) == {
     "time": (2, 2, 1),
     "baseline_id": (2, 2, 2),
     "frequency": (8,),
     "polarization": (4,),
     "uvw_label": (3,),
   }
-  assert dict(dt["backend_partition_001"].ds.chunks) == {
+  assert dict(dt["backend_partition_001"].dataset.chunks) == {
     "time": (3, 2),
     "baseline_id": (6,),
     "frequency": (2, 2),

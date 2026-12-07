@@ -31,7 +31,7 @@ def test_system_calibration_native(simmed_ms):
 
   for spw in range(2):
     partition = dt[f"syscal_partition_{spw:03}"]
-    antenna = partition["antenna_xds"].ds
+    antenna = partition["antenna_xds"].dataset
     syscal = partition["system_calibration_xds"].to_dataset(inherit=False)
 
     # SYSCAL samples every second timestep, overlapping
