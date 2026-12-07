@@ -449,10 +449,10 @@ def test_isel_arrays_on_time_and_baseline(simmed_ms):
   """Array selections along both time and baseline_id are outer selections"""
   selection = {"time": [0, 2, 4], "baseline_id": [0, 1]}
   dt = xarray.open_datatree(simmed_ms, auto_corrs=True)
-  expected = dt["outer_partition_000"].ds.load().isel(**selection)
+  expected = dt["outer_partition_000"].dataset.load().isel(**selection)
 
   dt = xarray.open_datatree(simmed_ms, auto_corrs=True)
-  actual = dt["outer_partition_000"].ds.isel(**selection).load()
+  actual = dt["outer_partition_000"].dataset.isel(**selection).load()
   assert actual.VISIBILITY.shape[:2] == (3, 2)
   xarray.testing.assert_equal(actual, expected)
 

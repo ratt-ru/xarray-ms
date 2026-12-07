@@ -32,7 +32,7 @@ def test_store(simmed_ms):
         assert not np.all(node.UVW == 0)
         node.UVW[:] = 0
         assert len(node.encoding) > 0
-        ds = node.ds.assign(CORRECTED=xarray.full_like(node.VISIBILITY, 2 + 3j))
+        ds = node.dataset.assign(CORRECTED=xarray.full_like(node.VISIBILITY, 2 + 3j))
         xdt[node.path] = DataTree(ds)
         assert len(node.encoding) > 0
 
@@ -64,7 +64,7 @@ def test_store_region(simmed_ms):
     # Add a CORRECTED column
     for node in xdt.subtree:
       if node.attrs.get("type") in CORRELATED_DATASET_TYPES:
-        ds = node.ds.assign(CORRECTED=xarray.zeros_like(node.VISIBILITY))
+        ds = node.dataset.assign(CORRECTED=xarray.zeros_like(node.VISIBILITY))
         xdt[node.path] = DataTree(ds)
         assert len(node.encoding) > 0
 
@@ -115,7 +115,7 @@ def test_distributed_write(simmed_ms, processes, nworkers, chunks):
         sizes = node.sizes
         corrected = da.arange(np.prod(vis.shape), dtype=np.int32)
         corrected = corrected.reshape(vis.shape).rechunk(vis.data.chunks)
-        ds = node.ds.assign(CORRECTED=(vis.dims, corrected))
+        ds = node.dataset.assign(CORRECTED=(vis.dims, corrected))
         dt[node.path] = DataTree(ds)
         assert len(node.encoding) > 0
 
@@ -125,7 +125,7 @@ def test_distributed_write(simmed_ms, processes, nworkers, chunks):
 
     for node in dt.subtree:
       if node.attrs.get("type") in CORRELATED_DATASET_TYPES:
-        node.ds.to_msv2(compute=True)
+        node.dataset.to_msv2(compute=True)
 
   with arcae.table(simmed_ms) as T:
     corrected = T.getcol("CORRECTED")
@@ -146,7 +146,7 @@ def test_indexed_write(simmed_ms):
 
   for node in dt.subtree:
     if node.attrs.get("type") in CORRELATED_DATASET_TYPES:
-      ds = node.ds.assign(CORRECTED=xarray.full_like(node.VISIBILITY, 1 + 2j))
+      ds = node.dataset.assign(CORRECTED=xarray.full_like(node.VISIBILITY, 1 + 2j))
       dt[node.path] = DataTree(ds)
 
   dt.sync_msv2()
@@ -154,7 +154,7 @@ def test_indexed_write(simmed_ms):
 
   for node in dt.subtree:
     if node.attrs.get("type") in CORRELATED_DATASET_TYPES:
-      ds = node.ds.isel(time=slice(0, 2), baseline_id=slice(0, 2), frequency=1)
+      ds = node.dataset.isel(time=slice(0, 2), baseline_id=slice(0, 2), frequency=1)
       with pytest.raises(MismatchedWriteRegion):
         ds.to_msv2(compute=True)
 
@@ -170,8 +170,8 @@ def test_write_standard_data_groups(simmed_ms):
   with xarray.open_datatree(simmed_ms, auto_corrs=True) as xdt:
     for node in xdt.subtree:
       if node.attrs.get("type") in CORRELATED_DATASET_TYPES:
-        assert not set(values).intersection(node.ds.data_vars)
-        ds = node.ds.assign(
+        assert not set(values).intersection(node.dataset.data_vars)
+        ds = node.dataset.assign(
           {v: xarray.full_like(node.VISIBILITY, x) for v, x in values.items()}
         )
         xdt[node.path] = DataTree(ds)
@@ -214,7 +214,7 @@ def test_sync_canonical_column(simmed_ms):
         # sync_msv2 only reads dims, shape and dtype,
         # so a zero-strided placeholder suffices
         placeholder = np.broadcast_to(np.array(0, vis.dtype), vis.shape)
-        ds = node.ds.assign({c: (vis.dims, placeholder) for c in columns})
+        ds = node.dataset.assign({c: (vis.dims, placeholder) for c in columns})
         xdt[node.path] = DataTree(ds)
 
     xdt.sync_msv2(write_map=columns)
@@ -255,13 +255,15 @@ def test_canonical_column_region_write(simmed_ms):
         vis = node.VISIBILITY
         sizes = node.sizes
         placeholder = np.broadcast_to(np.array(0, vis.dtype), vis.shape)
-        xdt[node.path] = DataTree(node.ds.assign(MODEL_DATA=(vis.dims, placeholder)))
+        xdt[node.path] = DataTree(
+          node.dataset.assign(MODEL_DATA=(vis.dims, placeholder))
+        )
 
     xdt.sync_msv2(write_map={"MODEL_DATA": "MODEL_DATA"})
 
     for node in xdt.subtree:
       if node.attrs.get("type") in CORRELATED_DATASET_TYPES:
-        ds = node.ds.isel(**region)
+        ds = node.dataset.isel(**region)
         ds = ds.assign(MODEL_DATA=xarray.full_like(ds.MODEL_DATA, 1 + 2j))
         ds.to_msv2(write_map={"MODEL_DATA": "MODEL_DATA"}, region=region)
 
@@ -288,7 +290,9 @@ def test_canonical_column_type_deviation(simmed_ms):
       if node.attrs.get("type") in CORRELATED_DATASET_TYPES:
         vis = node.VISIBILITY
         placeholder = np.broadcast_to(np.array(0, np.complex128), vis.shape)
-        xdt[node.path] = DataTree(node.ds.assign(MODEL_DATA=(vis.dims, placeholder)))
+        xdt[node.path] = DataTree(
+          node.dataset.assign(MODEL_DATA=(vis.dims, placeholder))
+        )
 
     with pytest.warns(NonCanonicalColumnWarning, match="MODEL_DATA"):
       xdt.sync_msv2(write_map={"MODEL_DATA": "MODEL_DATA"})

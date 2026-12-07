@@ -14,6 +14,8 @@ X.Y.Z (DD-MM-YYYY)
 * Write the correlated data of the standard data groups to its MSv2 column,
   ``VISIBILITY_CORRECTED`` to ``CORRECTED_DATA`` and ``VISIBILITY_MODEL``
   to ``MODEL_DATA``, rather than creating new columns (:pr:`202`).
+* Support xarray 2026.12.0: access ``DataTree.dataset`` rather than the
+  deprecated ``DataTree.ds`` (:pr:`211`).
 
 0.5.15 (30-11-2026)
 ------------------

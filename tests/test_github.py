@@ -15,7 +15,7 @@ def test_gh157(simmed_ms):
     assert dt.children.keys() == reference.children.keys()
 
     ds = xarray.open_dataset(uri)
-    assert ds.sizes == reference[next(iter(reference.children))].ds.sizes
+    assert ds.sizes == reference[next(iter(reference.children))].dataset.sizes
 
 
 def test_gh116(simmed_ms):
@@ -30,7 +30,7 @@ def test_gh116(simmed_ms):
 
   for k in dt.children:
     # Get a dataset from the datatree.
-    ds = dt[k].ds
+    ds = dt[k].dataset
 
     # Select out the XY correlation.
     ds = ds.sel(polarization="XY")

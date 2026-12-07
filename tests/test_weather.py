@@ -31,7 +31,7 @@ def test_weather_antenna_stations(simmed_ms):
   the partition antennas with WEATHER rows"""
   dt = xarray.open_datatree(simmed_ms)
   partition = dt["weather_antenna_partition_000"]
-  antenna = partition["antenna_xds"].ds
+  antenna = partition["antenna_xds"].dataset
   weather = partition["weather_xds"].to_dataset(inherit=False)
 
   # The last antenna has no WEATHER rows. Zero intervals are extended
@@ -131,8 +131,8 @@ def test_weather_unset_station_ids(simmed_ms):
 
   dt = xarray.open_datatree(simmed_ms)
   partition = dt["weather_unset_partition_000"]
-  weather = partition["weather_xds"].ds
-  antenna = partition["antenna_xds"].ds
+  weather = partition["weather_xds"].dataset
+  antenna = partition["antenna_xds"].dataset
   npt.assert_array_equal(weather.station_name, antenna.station_name)
 
 
@@ -149,6 +149,6 @@ def test_weather_irrelevant_stations(simmed_ms):
   write_weather(simmed_ms, np.full(time.size, -1), station_id, time)
 
   dt = xarray.open_datatree(simmed_ms)
-  weather = dt["weather_irrelevant_partition_000/weather_xds"].ds
+  weather = dt["weather_irrelevant_partition_000/weather_xds"].dataset
   npt.assert_array_equal(weather.station_name, ["Station_5"])
   assert weather.sizes["time_weather"] == 2

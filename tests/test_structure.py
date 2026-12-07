@@ -184,7 +184,7 @@ def test_epoch_cache_stability(simmed_ms):
     # driver: open, pickle a node's dataset for dispatch, then close
     dt = xarray.open_datatree(simmed_ms, engine="xarray-ms:msv2")
     node = next(iter(dt.children.values()))
-    payload = pickle.dumps(node.ds)
+    payload = pickle.dumps(node.dataset)
     dt.close()
     # worker: load without ever calling close()
     pickle.loads(payload).load()

@@ -370,7 +370,9 @@ def sync_msv2(dt: DataTree, write_map: WriteMapT = None):
     return
 
   # Get a table factory from the MSv2Store
-  table_factory = msv2_store_from_dataset(next(iter(vis_datasets)).ds).table_factory
+  table_factory = msv2_store_from_dataset(
+    next(iter(vis_datasets)).dataset
+  ).table_factory
   table_desc = table_factory.instance.tabledesc()
 
   write_map = {**MSV4_WRITE_MAP, **promote_write_map(write_map)}

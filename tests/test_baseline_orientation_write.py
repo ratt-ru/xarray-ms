@@ -45,7 +45,7 @@ def _write_all(ms, transform, **kw):
   with xarray.open_datatree(ms, **kw) as dt:
     for node in dt.subtree:
       if node.attrs.get("type") in CORRELATED_DATASET_TYPES:
-        dt[node.path] = DataTree(transform(node.ds))
+        dt[node.path] = DataTree(transform(node.dataset))
     dt.sync_msv2()
     dt.to_msv2()
 
@@ -106,7 +106,7 @@ def test_write_partial_polarization_region(reference_and_flipped):
   region = {"time": slice(1, 3), "polarization": slice(1, 2)}
   with xarray.open_datatree(flipped) as dt:
     (node,) = [n for n in dt.subtree if n.attrs.get("type") in CORRELATED_DATASET_TYPES]
-    ds = node.ds.isel(**region)
+    ds = node.dataset.isel(**region)
     ds = ds[["VISIBILITY"]].assign(VISIBILITY=xarray.full_like(ds.VISIBILITY, 5 + 7j))
     ds.to_msv2(region=region)
 
@@ -195,7 +195,7 @@ def test_write_unpaired_correlation(reference_and_flipped):
       (node,) = [
         n for n in dt.subtree if n.attrs.get("type") in CORRELATED_DATASET_TYPES
       ]
-      ds = node.ds[["VISIBILITY"]].isel(**region)
+      ds = node.dataset[["VISIBILITY"]].isel(**region)
       ds.assign(VISIBILITY=xarray.full_like(ds.VISIBILITY, 1 + 1j)).to_msv2(
         region=region
       )
