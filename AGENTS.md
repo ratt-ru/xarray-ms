@@ -62,6 +62,10 @@ The module and class docstrings in these files describe their contracts.
   `MSV4_to_MSV2_COLUMN_SCHEMAS` or `SECONDARY_COLUMN_ORIENTATIONS` in
   [correlated.py](xarray_ms/backend/msv2/factories/correlated.py). Don't infer
   it from dtype or shape.
+  Writes apply the same transform in `MainMSv2Array.__setitem__`, and raise
+  `BaselineOrientationError` for a column of unknown orientation or a
+  cross-hand without its partner, rather than omitting data.
+  `baseline_orientation` travels in the dataset encoding.
 - **Missing rows** are `-1` in a row map or subtable grid. Preserve that
   convention: readers rely on it to impute default values.
 - **Two rows in one `(time, baseline_id)` cell** raise `PartitioningError`.

@@ -5,6 +5,15 @@ Changelog
 
 X.Y.Z (DD-MM-YYYY)
 ------------------
+* Convert values written to rows stored as ``ANTENNA1 > ANTENNA2`` back to
+  the stored orientation, the inverse of the conversion on read.
+  ``baseline_orientation`` is retained in the dataset encoding for writes.
+  Writing a column of unknown orientation, or a cross-hand correlation
+  whose partner is absent, to such rows raises a
+  ``BaselineOrientationError`` (:issue:`199`, :pr:`202`).
+* Write the correlated data of the standard data groups to its MSv2 column,
+  ``VISIBILITY_CORRECTED`` to ``CORRECTED_DATA`` and ``VISIBILITY_MODEL``
+  to ``MODEL_DATA``, rather than creating new columns (:pr:`202`).
 * Support xarray 2026.12.0: access ``DataTree.dataset`` rather than the
   deprecated ``DataTree.ds`` (:pr:`211`).
 * Rewrite ``AGENTS.md`` as a contributor guide, document internal contracts
