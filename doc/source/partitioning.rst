@@ -193,6 +193,43 @@ as each ``(time, baseline_id)`` cell is converted independently.
 A baseline stored in both orientations at the *same* time
 raises a :class:`~xarray_ms.errors.PartitioningError`.
 
+.. _time-keyed-datasets:
+
+Pointing, System Calibration and Weather
+----------------------------------------
+
+The ``POINTING``, ``SYSCAL`` and ``WEATHER`` subtables are keyed on antenna
+(or weather station) and time, and are presented per partition as the
+``pointing_xds``, ``system_calibration_xds`` and ``weather_xds``
+child datasets.
+Each contains the subtable rows that are valid during the partition's
+time span: a row is valid for ``INTERVAL`` around its ``TIME``.
+Rows with a negligible ``INTERVAL`` describe instantaneous samples,
+and are treated as valid until the next sample.
+``SYSCAL`` rows are also selected by the partition's spectral window,
+and ``WEATHER`` rows are keyed on ``NS_WX_STATION_ID`` if it is present
+and populated, else on ``ANTENNA_ID``.
+
+By default, these datasets keep the subtable's own timesteps,
+on the ``time_pointing``, ``time_system_cal`` and ``time_weather`` axes.
+The ``interpolate`` argument instead presents them on the correlated
+dataset's ``time`` axis, where each timestep takes the most recently
+valid row:
+
+.. code-block:: python
+
+  dt = xarray.open_datatree(ms, interpolate="pointing")
+  dt = xarray.open_datatree(ms, interpolate=["pointing", "sys_cal", "weather"])
+
+These subtables can be much larger than the MAIN table.
+Only the columns needed to select rows are read when the Measurement
+Set is opened. Data columns are read lazily.
+
+If several selected rows share the same time and antenna (or station),
+they can't be placed on a grid.
+A :class:`~xarray_ms.errors.DuplicateSubtableRowWarning` is issued and
+the dataset is omitted from that partition, rather than failing to open.
+
 Irregular Grid Warnings
 -----------------------
 
@@ -201,6 +238,7 @@ the MSv2 by the supplied columns and attempt to establish a regular
 ``(time, baseline_id, frequency)`` grid.
 If this is not possible, three classes of warning can be issued,
 related to each of the three dimensions.
+A fourth relates to the time-keyed sub-datasets.
 
 :class:`~xarray_ms.errors.IrregularTimeGridWarning`
 +++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -244,3 +282,11 @@ This warning is raised when baselines were missing for a
 particular timestep.
 This is a relatively benign warning as ``xarray-ms`` will
 impute missing values (See :ref:`missing-baselines`).
+
+:class:`~xarray_ms.errors.IrregularSubtableGridWarning`
++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+This warning is raised when a ``pointing_xds``, ``system_calibration_xds``
+or ``weather_xds`` has no value for some combinations of time and
+antenna (or station). As with missing baselines, the missing values
+are imputed with defaults (See :ref:`time-keyed-datasets`).
