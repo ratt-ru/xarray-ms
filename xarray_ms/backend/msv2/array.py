@@ -222,6 +222,8 @@ class MainMSv2Array(MSv2Array):
 
     row_key = (rows.ravel(),) + tuple(read_key)
     row_shape = (rows.size,) + tuple(read_shape)
+    # rows contains -1 for missing rows. arcae skips negative rows,
+    # leaving the default value in those positions of the result
     result = np.full(row_shape, self._default, dtype=self.dtype)
     with rethrow_arcae_exceptions():
       self._table_factory.instance.getcol(self._column, row_key, result)

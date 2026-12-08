@@ -16,6 +16,9 @@ X.Y.Z (DD-MM-YYYY)
   to ``MODEL_DATA``, rather than creating new columns (:pr:`202`).
 * Support xarray 2026.12.0: access ``DataTree.dataset`` rather than the
   deprecated ``DataTree.ds`` (:pr:`211`).
+* Rewrite ``AGENTS.md`` as a contributor guide, document internal contracts
+  in docstrings, and document the ``pointing_xds``, ``system_calibration_xds``
+  and ``weather_xds`` behaviour in the partitioning guide.
 
 0.5.15 (30-11-2026)
 ------------------

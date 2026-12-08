@@ -39,7 +39,19 @@ def msv2_to_msv4_frame(frame_map: Dict[str, str], frame: str) -> str:
 
 
 class MSv2CoderFactory:
-  """MSv2Coder Factory"""
+  """Creates coders that translate MSv2 column measures into MSv4 attributes.
+
+  Create a variable with only the MSv4 attributes that MSv2 can't express,
+  such as ``coordinate_system``, then ``decode`` it. Decoding adds the
+  ``type``, ``units`` and frame attributes derived from the column's
+  MSv2 measures. Don't replace ``attrs`` after decoding, as that
+  drops the derived attributes.
+
+  .. code-block:: python
+
+    position = Variable(dims, data, {"coordinate_system": "geocentric"})
+    position = factory.create("POSITION").decode(position)
+  """
 
   __slots__ = "_measures_adapter_factory"
   _measures_adapter_factory: MeasuresAdapterFactory

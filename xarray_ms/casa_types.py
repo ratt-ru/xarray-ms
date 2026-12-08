@@ -287,6 +287,11 @@ class BaselineOrientation(str, Enum):
 
   The visibilities on the reversed baseline are the Hermitian transpose
   of the 2x2 correlation matrix: ``V_qp = V_pq^H``.
+
+  The orientation can't be derived from a variable's dtype or shape:
+  a real per-baseline phase is antisymmetric, while a real weight is
+  Hermitian. It must be declared per variable. Each transform is its
+  own inverse, so the same transform converts in either direction.
   """
 
   #: Unchanged, e.g. ``TIME``, ``EXPOSURE`` or ``FLAG_ROW``

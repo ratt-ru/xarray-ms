@@ -1,3 +1,5 @@
+"""Partitioning and sorting of MSv2 indexing columns"""
+
 import concurrent.futures as cf
 from typing import Dict, List, Sequence, Tuple
 
@@ -10,7 +12,14 @@ PartitionKeyT = Tuple[Tuple[str, int | str], ...]
 
 
 class TablePartitioner:
-  """Partitions and sorts MSv2 indexing columns"""
+  """Partitions and sorts MSv2 indexing columns.
+
+  Rows are sorted by the ``partitionby`` columns, then the ``sortby``
+  columns, then the ``other`` columns, and split wherever a
+  ``partitionby`` value changes. Every column, including the original
+  row numbers, is permuted with the sort so that columns stay row-aligned.
+  Each partition's rows are therefore in ``sortby`` order.
+  """
 
   _partitionby: List[str]
   _sortby: List[str]

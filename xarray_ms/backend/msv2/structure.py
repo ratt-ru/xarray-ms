@@ -1,3 +1,20 @@
+"""Structure of an MSv2 MAIN table, partitioned for presentation as MSv4.
+
+Each partition's rows are placed on a ``(time, baseline_id)`` grid:
+
+* ``time`` holds the partition's unique ``TIME`` values.
+* ``baseline_id`` holds every upper-triangular baseline of the antennas that
+  ``FEED`` associates with the partition's spectral window and feeds,
+  not only the antennas present in the partition's rows.
+
+The grid can therefore have cells with no MSv2 row: these are
+missing rows, marked ``-1`` in :attr:`PartitionData.row_map`.
+Two rows in the same cell raise a
+:class:`~xarray_ms.errors.PartitioningError`,
+as the partition cannot be presented as a grid.
+See ``doc/source/partitioning.rst`` for the user-facing consequences.
+"""
+
 from __future__ import annotations
 
 import concurrent.futures as cf
@@ -199,7 +216,9 @@ class PartitionData:
   obs_mode: str  # unique from STATE::OBS_MODE
   sub_scan_numbers: npt.NDArray[np.int32]
 
-  # Row to baseline map
+  # (time, baseline_id) grid of MSv2 row numbers, -1 where no row exists.
+  # Readers pass -1 through to arcae, which skips negative rows,
+  # so a missing row takes the read buffer's fill value
   row_map: npt.NDArray[np.int64]
   # (time, baseline_id) cells whose row is stored as ANTENNA1 > ANTENNA2,
   # or None if no row in the partition is stored in that orientation
