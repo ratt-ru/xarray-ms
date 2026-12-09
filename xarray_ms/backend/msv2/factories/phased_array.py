@@ -30,6 +30,9 @@ CARTESIAN_POS_LABEL = ["x", "y", "z"]
 """Labels of the MSv4 cartesian_pos_label dimension: the global
 frame axes of COORDINATE_AXES"""
 
+REQUIRED_COLUMNS = ["ANTENNA_ID", "COORDINATE_AXES", "ELEMENT_OFFSET", "ELEMENT_FLAG"]
+"""PHASED_ARRAY columns read into phased_array_xds"""
+
 
 class PhasedArrayFactory(DatasetFactory):
   """Factory class for generating the phased_array_xds dataset
@@ -68,6 +71,8 @@ class PhasedArrayFactory(DatasetFactory):
     # or it is empty -- happens for some OSKAR SKA Mid simulations.
     if phased_array is None or len(phased_array) == 0:
       return None
+
+    _check_required_columns(phased_array)
 
     # Decide the element layout from the whole table, before taking the
     # partition's rows, so that every partition agrees on it.
@@ -174,6 +179,25 @@ class PhasedArrayFactory(DatasetFactory):
       coords=coords,
       attrs={"type": "phased_array"},
     )
+
+
+def _check_required_columns(phased_array: pa.Table) -> None:
+  """Check that the PHASED_ARRAY table has every column in
+  :data:`REQUIRED_COLUMNS`.
+
+  Parameters
+  ----------
+  phased_array : pa.Table
+    The whole PHASED_ARRAY table.
+
+  Raises
+  ------
+  InvalidMeasurementSet
+    If any required column is missing.
+  """
+  missing = [c for c in REQUIRED_COLUMNS if c not in phased_array.column_names]
+  if missing:
+    raise InvalidMeasurementSet(f"PHASED_ARRAY table is missing the columns {missing}")
 
 
 def _cell_shape(cell: pa.ListScalar) -> Tuple[int, int]:

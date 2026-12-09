@@ -18,7 +18,8 @@ X.Y.Z (DD-MM-YYYY)
   The layout is decided once for the whole table from both columns.
   Tables that fit neither layout raise ``InvalidMeasurementSet``, and
   tables that fit both emit a ``ColumnShapeImputationWarning`` and are read
-  in the first layout (:pr:`NNN`).
+  in the first layout. A ``PHASED_ARRAY`` table missing any of the columns
+  read into ``phased_array_xds`` raises ``InvalidMeasurementSet`` (:pr:`214`).
 
 0.5.15 (30-11-2026)
 ------------------

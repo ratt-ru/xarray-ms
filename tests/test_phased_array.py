@@ -5,6 +5,8 @@ import pytest
 import xarray
 
 from xarray_ms.backend.msv2.factories.phased_array import (
+  REQUIRED_COLUMNS,
+  _check_required_columns,
   _detect_element_layout,
 )
 from xarray_ms.errors import ColumnShapeImputationWarning, InvalidMeasurementSet
@@ -184,3 +186,15 @@ def test_element_layout_unknown_shape_raises():
   _, flag = expected_elements(4, NRECEPTORS + 3)
   with pytest.raises(InvalidMeasurementSet, match="row 0"):
     _detect_element_layout(phased_array_table([(offset, flag)]), NRECEPTORS)
+
+
+def test_required_columns_present():
+  table = pa.table({c: pa.array([1]) for c in REQUIRED_COLUMNS})
+  _check_required_columns(table)
+
+
+@pytest.mark.parametrize("missing", REQUIRED_COLUMNS)
+def test_required_column_missing_raises(missing):
+  table = pa.table({c: pa.array([1]) for c in REQUIRED_COLUMNS if c != missing})
+  with pytest.raises(InvalidMeasurementSet, match=missing):
+    _check_required_columns(table)
