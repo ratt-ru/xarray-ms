@@ -13,10 +13,8 @@ import numpy.typing as npt
 from xarray_ms.errors import InvalidMeasurementSet
 
 CASA_TO_NUMPY_MAP = {
-  # Both CASA and NumPy booleans take up one byte
-  # https://github.com/ratt-ru/arcae/issues/118
-  "BOOL": np.uint8,
-  "BOOLEAN": np.uint8,
+  "BOOL": np.bool_,
+  "BOOLEAN": np.bool_,
   "BYTE": np.uint8,
   "UCHAR": np.uint8,
   "SMALLINT": np.int16,

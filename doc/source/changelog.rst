@@ -23,6 +23,8 @@ X.Y.Z (DD-MM-YYYY)
 * Bump the MSv4 ``schema_version`` to ``4.0.1``. Its addition,
   ``PHASED_ARRAY_ELEMENT_COUNT``, is already present in ``phased_array_xds``
   (:pr:`207`).
+* Present boolean columns, such as ``FLAG``, as ``bool`` rather than ``uint8``,
+  so that ``~FLAG`` inverts the flags (:pr:`209`).
 
 0.5.14 (09-11-2026)
 ------------------
