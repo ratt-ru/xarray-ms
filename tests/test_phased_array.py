@@ -10,6 +10,7 @@ from xarray_ms.backend.msv2.factories.phased_array import (
   _detect_element_layout,
 )
 from xarray_ms.errors import ColumnShapeImputationWarning, InvalidMeasurementSet
+from xarray_ms.testing.simulator import MSStructureSimulator
 
 NANTENNA = 4
 NRECEPTORS = 2
@@ -27,9 +28,7 @@ def expected_elements(nelements, nreceptors, layout="element_last"):
   """Element offsets and flags written by the simulator, in the given layout:
   (3, nelements) and (nreceptors, nelements) for ``element_last``,
   (nelements, 3) and (nelements, nreceptors) for ``element_first``"""
-  element = np.arange(nelements)
-  offset = np.stack([axis * 1000.0 + element for axis in range(3)])
-  flag = np.stack([(element + receptor) % 2 == 1 for receptor in range(nreceptors)])
+  offset, flag = MSStructureSimulator.phased_array_element_values(nelements, nreceptors)
   if layout == "element_first":
     return offset.T, flag.T
   return offset, flag

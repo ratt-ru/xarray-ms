@@ -17,6 +17,7 @@ import numpy as np
 import numpy.typing as npt
 from arcae.lib.arrow_tables import Table, ms_descriptor
 
+from xarray_ms.backend.msv2.factories.phased_array import PhasedArrayLayout
 from xarray_ms.casa_types import DataDescArgType, DataDescription, Feed
 
 # First of February 2023
@@ -113,7 +114,7 @@ class MSStructureSimulator:
   nstate: int
   auto_corrs: bool
   phased_array: bool
-  phased_array_layout: Literal["element_last", "element_first"]
+  phased_array_layout: PhasedArrayLayout
   phased_array_elements: List[int] | None
   pointing: bool
   syscal: bool
@@ -154,7 +155,7 @@ class MSStructureSimulator:
     weather: Literal["antenna", "station"] | None = None,
     simulate_data: bool = True,
     phased_array: bool = False,
-    phased_array_layout: Literal["element_last", "element_first"] = "element_last",
+    phased_array_layout: PhasedArrayLayout = "element_last",
     phased_array_elements: List[int] | None = None,
     table_desc: Dict[str, Any] | None = None,
     transform_chunk_desc: ChunkDescriptorTransformerT | None = None,
@@ -399,7 +400,8 @@ class MSStructureSimulator:
   def _write_phased_array(self, output_ms: str) -> None:
     """Write a small PHASED_ARRAY table with variable-sized element arrays.
 
-    Element values come from :meth:`phased_array_elements_of`.
+    Antenna ``a`` has ``phased_array_elements[a]`` elements, by default ``a + 1``.
+    Element values come from :meth:`phased_array_element_values`.
     ``phased_array_layout`` selects the cell layout, in numpy order:
     ``element_last`` writes (3, nelements) and (nreceptors, nelements),
     as OSKAR <= 2.12 does, and ``element_first`` writes
@@ -426,32 +428,35 @@ class MSStructureSimulator:
         coordinate_axes = (antenna_id + 1) * np.eye(3)
         T.putcol("COORDINATE_AXES", coordinate_axes[None, ...], index=index)
 
-        element_offset, element_flag = self.phased_array_elements_of(
-          antenna_id, nreceptors
+        if self.phased_array_elements is None:
+          nelements = antenna_id + 1
+        else:
+          nelements = self.phased_array_elements[antenna_id]
+        element_offset, element_flag = self.phased_array_element_values(
+          nelements, nreceptors
         )
         if self.phased_array_layout == "element_first":
           element_offset, element_flag = element_offset.T, element_flag.T
         T.putcol("ELEMENT_OFFSET", element_offset[None, ...], index=index)
         T.putcol("ELEMENT_FLAG", element_flag[None, ...], index=index)
 
-  def phased_array_elements_of(
-    self, antenna_id: int, nreceptors: int
+  @staticmethod
+  def phased_array_element_values(
+    nelements: int, nreceptors: int
   ) -> Tuple[npt.NDArray[np.float64], npt.NDArray[np.bool_]]:
     """Return the (3, nelements) element offsets and (nreceptors, nelements)
-    element flags that the simulator writes for ``antenna_id``.
+    element flags that the simulator writes for a station.
 
-    Antenna ``a`` has ``phased_array_elements[a]`` elements, by default ``a + 1``.
-    Its element offsets are ``axis * 1000 + element`` along axis 0, 1, 2,
-    and element ``e`` is flagged for receptor ``r`` if ``(e + r) % 2 == 1``."""
-    if self.phased_array_elements is None:
-      nelements = antenna_id + 1
-    else:
-      nelements = self.phased_array_elements[antenna_id]
+    Element offsets are ``axis * 1000 + element`` along axis 0, 1, 2,
+    and element ``e`` is flagged for receptor ``r`` if
+    ``(e * nreceptors + r) % 3 == 1``. Both change when transposed,
+    even when square (3 or ``nreceptors`` elements), so a transposed read fails."""
     element = np.arange(nelements)
     element_offset = (np.arange(3)[:, None] * 1000 + element[None, :]).astype(
       np.float64
     )
-    element_flag = (np.arange(nreceptors)[:, None] + element[None, :]) % 2 == 1
+    receptor = np.arange(nreceptors)
+    element_flag = (element[None, :] * nreceptors + receptor[:, None]) % 3 == 1
     return element_offset, element_flag
 
   def _write_pointing(self, output_ms: str) -> None:
