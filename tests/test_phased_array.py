@@ -23,13 +23,13 @@ ELEMENT_COUNTS = {
 }
 
 
-def expected_elements(num_elements, num_receptors, layout="element_last"):
+def expected_elements(nelements, nreceptors, layout="element_last"):
   """Element offsets and flags written by the simulator, in the given layout:
-  (3, num_elements) and (num_receptors, num_elements) for ``element_last``,
-  (num_elements, 3) and (num_elements, num_receptors) for ``element_first``"""
-  element = np.arange(num_elements)
+  (3, nelements) and (nreceptors, nelements) for ``element_last``,
+  (nelements, 3) and (nelements, nreceptors) for ``element_first``"""
+  element = np.arange(nelements)
   offset = np.stack([axis * 1000.0 + element for axis in range(3)])
-  flag = np.stack([(element + receptor) % 2 == 1 for receptor in range(num_receptors)])
+  flag = np.stack([(element + receptor) % 2 == 1 for receptor in range(nreceptors)])
   if layout == "element_first":
     return offset.T, flag.T
   return offset, flag
@@ -53,12 +53,12 @@ def expected_elements(num_elements, num_receptors, layout="element_last"):
 )
 def test_phased_array_dataset(simmed_ms, request):
   element_counts = request.node.callspec.params["simmed_ms"]["phased_array_elements"]
-  max_elements = max(element_counts)
+  max_nelements = max(element_counts)
   datatree = xarray.open_datatree(simmed_ms).load()
   partition = next(iter(datatree.children.values()))
   phased_array = partition["phased_array_xds"].dataset
   antenna = partition["antenna_xds"].dataset
-  num_receptors = len(antenna.receptor_label)
+  nreceptors = len(antenna.receptor_label)
 
   assert {
     dimension: phased_array.sizes[dimension]
@@ -74,26 +74,26 @@ def test_phased_array_dataset(simmed_ms, request):
     "cartesian_pos_label_local": 3,
     "cartesian_pos_label": 3,
     "receptor_label": NRECEPTORS,
-    "element_id": max_elements,
+    "element_id": max_nelements,
   }
   npt.assert_array_equal(phased_array.antenna_name, antenna.antenna_name)
   npt.assert_array_equal(phased_array.receptor_label, antenna.receptor_label)
   npt.assert_array_equal(phased_array.polarization_type, antenna.polarization_type)
-  npt.assert_array_equal(phased_array.element_id, np.arange(max_elements))
+  npt.assert_array_equal(phased_array.element_id, np.arange(max_nelements))
 
   expected_coordinate_axes = np.stack(
     [(antenna_id + 1) * np.eye(3) for antenna_id in range(NANTENNA)]
   )
   expected_element_offsets = np.full(
-    (NANTENNA, 3, max_elements), np.nan, dtype=np.float64
+    (NANTENNA, 3, max_nelements), np.nan, dtype=np.float64
   )
   expected_element_flags = np.full(
-    (NANTENNA, num_receptors, max_elements), True, dtype=bool
+    (NANTENNA, nreceptors, max_nelements), True, dtype=bool
   )
-  for antenna_id, num_elements in enumerate(element_counts):
-    offset, flag = expected_elements(num_elements, num_receptors)
-    expected_element_offsets[antenna_id, :, :num_elements] = offset
-    expected_element_flags[antenna_id, :, :num_elements] = flag
+  for antenna_id, nelements in enumerate(element_counts):
+    offset, flag = expected_elements(nelements, nreceptors)
+    expected_element_offsets[antenna_id, :, :nelements] = offset
+    expected_element_flags[antenna_id, :, :nelements] = flag
 
   npt.assert_array_equal(
     phased_array["PHASED_ARRAY_ELEMENT_COUNT"],
@@ -152,21 +152,21 @@ def test_element_layout_detection(layout):
 
 def test_element_layout_ambiguous_warns():
   # With 3 receptors, stations of 3 elements fit both layouts
-  num_receptors = 3
-  cells = [expected_elements(3, num_receptors)] * 2
+  nreceptors = 3
+  cells = [expected_elements(3, nreceptors)] * 2
   with pytest.warns(ColumnShapeImputationWarning, match="ambiguous"):
-    layout = _detect_element_layout(phased_array_table(cells), num_receptors)
+    layout = _detect_element_layout(phased_array_table(cells), nreceptors)
   assert layout == "element_last"
 
 
 def test_element_layout_ambiguous_rows_settled_by_other_rows():
   # The first row fits both layouts, the second only element_first
-  num_receptors = 3
+  nreceptors = 3
   cells = [
-    expected_elements(3, num_receptors, "element_first"),
-    expected_elements(4, num_receptors, "element_first"),
+    expected_elements(3, nreceptors, "element_first"),
+    expected_elements(4, nreceptors, "element_first"),
   ]
-  assert _detect_element_layout(phased_array_table(cells), num_receptors) == (
+  assert _detect_element_layout(phased_array_table(cells), nreceptors) == (
     "element_first"
   )
 

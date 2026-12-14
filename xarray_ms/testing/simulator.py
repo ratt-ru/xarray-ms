@@ -401,9 +401,9 @@ class MSStructureSimulator:
 
     Element values come from :meth:`phased_array_elements_of`.
     ``phased_array_layout`` selects the cell layout, in numpy order:
-    ``element_last`` writes (3, num_elements) and (num_receptors, num_elements),
+    ``element_last`` writes (3, nelements) and (nreceptors, nelements),
     as OSKAR <= 2.12 does, and ``element_first`` writes
-    (num_elements, 3) and (num_elements, num_receptors), as OSKAR >= 2.13 does."""
+    (nelements, 3) and (nelements, nreceptors), as OSKAR >= 2.13 does."""
     phased_array_table_desc = ms_descriptor("MSV3_PHASED_ARRAY")
     with Table.ms_from_descriptor(
       output_ms, "MSV3_PHASED_ARRAY", table_desc=phased_array_table_desc
@@ -420,14 +420,14 @@ class MSStructureSimulator:
       )
       T.putcol("POSITION", position[antenna_ids])
 
-      num_receptors = next(iter(self.feeds.values())).nreceptors
+      nreceptors = next(iter(self.feeds.values())).nreceptors
       for row, antenna_id in enumerate(antenna_ids):
         index = ([row],)
         coordinate_axes = (antenna_id + 1) * np.eye(3)
         T.putcol("COORDINATE_AXES", coordinate_axes[None, ...], index=index)
 
         element_offset, element_flag = self.phased_array_elements_of(
-          antenna_id, num_receptors
+          antenna_id, nreceptors
         )
         if self.phased_array_layout == "element_first":
           element_offset, element_flag = element_offset.T, element_flag.T
@@ -435,23 +435,23 @@ class MSStructureSimulator:
         T.putcol("ELEMENT_FLAG", element_flag[None, ...], index=index)
 
   def phased_array_elements_of(
-    self, antenna_id: int, num_receptors: int
+    self, antenna_id: int, nreceptors: int
   ) -> Tuple[npt.NDArray[np.float64], npt.NDArray[np.bool_]]:
-    """Return the (3, num_elements) element offsets and (num_receptors, num_elements)
+    """Return the (3, nelements) element offsets and (nreceptors, nelements)
     element flags that the simulator writes for ``antenna_id``.
 
     Antenna ``a`` has ``phased_array_elements[a]`` elements, by default ``a + 1``.
     Its element offsets are ``axis * 1000 + element`` along axis 0, 1, 2,
     and element ``e`` is flagged for receptor ``r`` if ``(e + r) % 2 == 1``."""
     if self.phased_array_elements is None:
-      num_elements = antenna_id + 1
+      nelements = antenna_id + 1
     else:
-      num_elements = self.phased_array_elements[antenna_id]
-    element = np.arange(num_elements)
+      nelements = self.phased_array_elements[antenna_id]
+    element = np.arange(nelements)
     element_offset = (np.arange(3)[:, None] * 1000 + element[None, :]).astype(
       np.float64
     )
-    element_flag = (np.arange(num_receptors)[:, None] + element[None, :]) % 2 == 1
+    element_flag = (np.arange(nreceptors)[:, None] + element[None, :]) % 2 == 1
     return element_offset, element_flag
 
   def _write_pointing(self, output_ms: str) -> None:

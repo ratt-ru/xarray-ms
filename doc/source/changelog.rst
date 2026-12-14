@@ -12,9 +12,9 @@ X.Y.Z (DD-MM-YYYY)
   and ``weather_xds`` behaviour in the partitioning guide.
 * Read ``phased_array_xds`` from both cell layouts of ``PHASED_ARRAY``:
   ``ELEMENT_OFFSET`` and ``ELEMENT_FLAG`` cells of shape
-  ``(3, num_elements)`` and ``(num_receptors, num_elements)``, as written by
-  OSKAR <= 2.12 and DP3, or ``(num_elements, 3)`` and
-  ``(num_elements, num_receptors)``, as written by OSKAR >= 2.13.
+  ``(3, nelements)`` and ``(nreceptors, nelements)``, as written by
+  OSKAR <= 2.12 and DP3, or ``(nelements, 3)`` and
+  ``(nelements, nreceptors)``, as written by OSKAR >= 2.13.
   The layout is decided once for the whole table from both columns.
   Tables that fit neither layout raise ``InvalidMeasurementSet``, and
   tables that fit both emit a ``ColumnShapeImputationWarning`` and are read

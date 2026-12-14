@@ -15,11 +15,11 @@ PhasedArrayLayout = Literal["element_last", "element_first"]
 """Cell layouts of PHASED_ARRAY::ELEMENT_OFFSET and ELEMENT_FLAG,
 in numpy (C) order, i.e. reversed with respect to casacore:
 
-- ``"element_last"``: (3, num_elements) and (num_receptors, num_elements),
+- ``"element_last"``: (3, nelements) and (nreceptors, nelements),
   written by OSKAR <= 2.12 and DP3
-- ``"element_first"``: (num_elements, 3) and (num_elements, num_receptors),
+- ``"element_first"``: (nelements, 3) and (nelements, nreceptors),
   written by OSKAR >= 2.13, following the MSv3 draft
-  ([3, num_elements] in casacore order)
+  ([3, nelements] in casacore order)
 """
 
 CARTESIAN_POS_LABEL_LOCAL = ["p", "q", "r"]
@@ -76,8 +76,8 @@ class PhasedArrayFactory(DatasetFactory):
 
     # Decide the element layout from the whole table, before taking the
     # partition's rows, so that every partition agrees on it.
-    num_receptors = len(receptor_label)
-    layout = _detect_element_layout(phased_array, num_receptors)
+    nreceptors = len(receptor_label)
+    layout = _detect_element_layout(phased_array, nreceptors)
 
     # Take the row subset that corresponds to the selected antenna_ids, but
     # match the order of the selection, NOT the order of the PHASED_ARRAY table.
@@ -120,7 +120,7 @@ class PhasedArrayFactory(DatasetFactory):
     )
 
     # Element offsets from their respective station positions,
-    # as (3, num_elements) per station
+    # as (3, nelements) per station
     offset_cells = _cells_as_2d_arrays(phased_array, "ELEMENT_OFFSET", layout)
     element_count = np.array([cell.shape[1] for cell in offset_cells], dtype=np.int32)
     element_offset = _stack_padded(offset_cells, fill_value=np.nan)
@@ -131,7 +131,7 @@ class PhasedArrayFactory(DatasetFactory):
     )
     max_elements_per_station = element_offset.shape[-1]
 
-    # Element flags, as (num_receptors, num_elements) per station
+    # Element flags, as (nreceptors, nelements) per station
     flag_cells = _cells_as_2d_arrays(phased_array, "ELEMENT_FLAG", layout)
     element_flag = _stack_padded(flag_cells, fill_value=True)
     element_flag = element_flag.astype(bool)  # uint8 is not schema-compliant
@@ -223,12 +223,12 @@ def _cell_shape(cell: pa.ListScalar) -> Tuple[int, int]:
 
 
 def _detect_element_layout(
-  phased_array: pa.Table, num_receptors: int
+  phased_array: pa.Table, nreceptors: int
 ) -> PhasedArrayLayout:
   """Decide the element layout of the PHASED_ARRAY table.
 
   ``ELEMENT_OFFSET`` alone is ambiguous for stations with 3 elements,
-  and ``ELEMENT_FLAG`` alone for stations with ``num_receptors`` elements,
+  and ``ELEMENT_FLAG`` alone for stations with ``nreceptors`` elements,
   so both columns are checked together. One layout is decided for the
   whole table, as a table is written by a single writer.
 
@@ -236,7 +236,7 @@ def _detect_element_layout(
   ----------
   phased_array : pa.Table
     The whole PHASED_ARRAY table.
-  num_receptors : int
+  nreceptors : int
     The number of receptors per station.
 
   Returns
@@ -252,24 +252,24 @@ def _detect_element_layout(
   """
   offset_column = phased_array["ELEMENT_OFFSET"]
   flag_column = phased_array["ELEMENT_FLAG"]
-  num_cartesian_pos_label_local = len(CARTESIAN_POS_LABEL_LOCAL)
+  ncartesian = len(CARTESIAN_POS_LABEL_LOCAL)
   candidates: Set[PhasedArrayLayout] = {"element_last", "element_first"}
 
   for row in range(len(phased_array)):
     offset_outer, offset_inner = _cell_shape(offset_column[row])
     flag_outer, flag_inner = _cell_shape(flag_column[row])
     row_candidates: Set[PhasedArrayLayout] = set()
-    # (3, num_elements) and (num_receptors, num_elements)
+    # (3, nelements) and (nreceptors, nelements)
     if (
-      offset_outer == num_cartesian_pos_label_local
-      and flag_outer == num_receptors
+      offset_outer == ncartesian
+      and flag_outer == nreceptors
       and offset_inner == flag_inner
     ):
       row_candidates.add("element_last")
-    # (num_elements, 3) and (num_elements, num_receptors)
+    # (nelements, 3) and (nelements, nreceptors)
     if (
-      offset_inner == num_cartesian_pos_label_local
-      and flag_inner == num_receptors
+      offset_inner == ncartesian
+      and flag_inner == nreceptors
       and offset_outer == flag_outer
     ):
       row_candidates.add("element_first")
@@ -278,20 +278,20 @@ def _detect_element_layout(
     if not candidates:
       raise InvalidMeasurementSet(
         "Unable to determine the element layout of the PHASED_ARRAY table "
-        f"with {num_receptors} receptors: row {row} has an ELEMENT_OFFSET "
+        f"with {nreceptors} receptors: row {row} has an ELEMENT_OFFSET "
         f"of shape {(offset_outer, offset_inner)} and an ELEMENT_FLAG of shape "
         f"{(flag_outer, flag_inner)}, which do not match the layout of the "
-        "other rows, or either of (3, num_elements) and "
-        f"({num_receptors}, num_elements), or (num_elements, 3) and "
-        f"(num_elements, {num_receptors})"
+        "other rows, or either of (3, nelements) and "
+        f"({nreceptors}, nelements), or (nelements, 3) and "
+        f"(nelements, {nreceptors})"
       )
 
   if len(candidates) == 2:
     warnings.warn(
       "The element layout of the PHASED_ARRAY table is ambiguous, "
-      f"as every station has 3 elements and {num_receptors} receptors. "
-      "Assuming ELEMENT_OFFSET is (3, num_elements) and "
-      "ELEMENT_FLAG is (num_receptors, num_elements)",
+      f"as every station has 3 elements and {nreceptors} receptors. "
+      "Assuming ELEMENT_OFFSET is (3, nelements) and "
+      "ELEMENT_FLAG is (nreceptors, nelements)",
       ColumnShapeImputationWarning,
     )
     return "element_last"
@@ -303,7 +303,7 @@ def _cells_as_2d_arrays(
   phased_array: pa.Table, column: str, layout: PhasedArrayLayout
 ) -> List[npt.NDArray]:
   """Convert each ELEMENT_OFFSET or ELEMENT_FLAG cell into a 2D array
-  of shape (middle_dim, num_elements), transposing the ``element_first`` layout.
+  of shape (middle_dim, nelements), transposing the ``element_first`` layout.
 
   Parameters
   ----------
@@ -317,8 +317,8 @@ def _cells_as_2d_arrays(
   Returns
   -------
   List[npt.NDArray]
-    One array per row (station), of shape (middle_dim, num_elements),
-    where middle_dim is 3 for ELEMENT_OFFSET and num_receptors for ELEMENT_FLAG.
+    One array per row (station), of shape (middle_dim, nelements),
+    where middle_dim is 3 for ELEMENT_OFFSET and nreceptors for ELEMENT_FLAG.
   """
   import pyarrow.compute as pac
 
@@ -331,26 +331,26 @@ def _cells_as_2d_arrays(
 
 
 def _stack_padded(cells: List[npt.NDArray], fill_value) -> npt.NDArray:
-  """Stack num_stations arrays, each of shape (middle_dim, num_elements),
-  where num_elements varies per station, into a
-  (num_stations, middle_dim, max_nelements) array padded with ``fill_value``.
+  """Stack nstations arrays, each of shape (middle_dim, nelements),
+  where nelements varies per station, into a
+  (nstations, middle_dim, max_nelements) array padded with ``fill_value``.
 
   Parameters
   ----------
   cells : List[npt.NDArray]
-    One array per station, of shape (middle_dim, num_elements).
+    One array per station, of shape (middle_dim, nelements).
   fill_value
     The value padding the elements a station does not have.
 
   Returns
   -------
   npt.NDArray
-    The stacked array, of shape (num_stations, middle_dim, max_nelements).
+    The stacked array, of shape (nstations, middle_dim, max_nelements).
   """
-  num_stations = len(cells)
+  nstations = len(cells)
   middle_dim = cells[0].shape[0]
-  max_elements = max(cell.shape[1] for cell in cells)
-  result = np.full((num_stations, middle_dim, max_elements), fill_value)
+  max_nelements = max(cell.shape[1] for cell in cells)
+  result = np.full((nstations, middle_dim, max_nelements), fill_value)
   for i, cell in enumerate(cells):
     result[i, :, : cell.shape[1]] = cell
   return result
