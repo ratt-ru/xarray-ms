@@ -3,7 +3,7 @@
 Changelog
 =========
 
-X.Y.Z (DD-MM-YYYY)
+0.5.16 (14-12-2026)
 ------------------
 * Support xarray 2026.12.0: access ``DataTree.dataset`` rather than the
   deprecated ``DataTree.ds`` (:pr:`211`).
