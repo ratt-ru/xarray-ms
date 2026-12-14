@@ -15,8 +15,10 @@ X.Y.Z (DD-MM-YYYY)
   ``(3, nelements)`` and ``(nreceptors, nelements)``, as written by
   OSKAR <= 2.12 and DP3, or ``(nelements, 3)`` and
   ``(nelements, nreceptors)``, as written by OSKAR >= 2.13.
-  The layout is decided once for the whole table from both columns.
-  Tables that fit neither layout raise ``InvalidMeasurementSet``, and
+  The layout is decided once for the whole table from the shapes of both
+  columns, so every partition agrees on it.
+  Tables that fit neither layout, or whose ``ELEMENT_FLAG`` receptors
+  differ from ``FEED``, raise ``InvalidMeasurementSet``, and
   tables that fit both emit a ``ColumnShapeImputationWarning`` and are read
   in the first layout. A ``PHASED_ARRAY`` table missing any of the columns
   read into ``phased_array_xds`` raises ``InvalidMeasurementSet`` (:pr:`214`).
